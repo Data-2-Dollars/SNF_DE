@@ -1,0 +1,1634 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SnowPro® Advanced: Data Engineer (DEA-C02) Exam Portal</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        snowflake: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#29B5E8', // Signature Snowflake Cyan-Blue
+                            600: '#1192c4',
+                            700: '#0c739c',
+                            900: '#0d3950',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.05);
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: rgba(41, 181, 232, 0.4);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-snowflake-500 selection:text-white">
+
+    <!-- TOP NAVBAR -->
+    <header class="border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3 cursor-pointer" onclick="showView('home')">
+                <div class="p-2 bg-snowflake-500/10 rounded-lg text-snowflake-500 border border-snowflake-500/20">
+                    <i data-lucide="snowflake" class="w-6 h-6 animate-pulse"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg leading-none tracking-tight text-white flex items-center gap-2">
+                        SnowPro® Data Engineer <span class="text-xs px-2 py-0.5 rounded-full bg-snowflake-500/20 text-snowflake-500 font-semibold border border-snowflake-500/30">DEA-C02</span>
+                    </h1>
+                    <p class="text-xs text-slate-400">Certification Practice & Exam Simulator</p>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="hidden md:flex items-center space-x-1">
+                <button onclick="showView('home')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 inline mr-1.5"></i> Dashboard
+                </button>
+                <button onclick="startDomainPractice()" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+                    <i data-lucide="layers" class="w-4 h-4 inline mr-1.5"></i> Domain Practice
+                </button>
+                <button onclick="startFullExamModal()" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+                    <i data-lucide="timer" class="w-4 h-4 inline mr-1.5"></i> 65-Q Mock Exam
+                </button>
+                <button onclick="showView('editor')" class="nav-btn px-3 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition">
+                    <i data-lucide="file-json" class="w-4 h-4 inline mr-1.5"></i> Manage Questions
+                </button>
+            </nav>
+
+            <div class="flex items-center space-x-3">
+                <span id="questionCountBadge" class="text-xs px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 border border-slate-700">
+                    Questions: <strong class="text-snowflake-500" id="totalQuestionsCount">0</strong>
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN APP CONTAINER -->
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+        
+        <!-- ==================== HOME / DASHBOARD VIEW ==================== -->
+        <section id="view-home" class="space-y-8">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-slate-950 via-slate-900 to-snowflake-900/40 p-8 border border-slate-800 shadow-2xl">
+                <div class="relative z-10 max-w-2xl space-y-4">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-snowflake-500/10 text-snowflake-500 border border-snowflake-500/20">
+                        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> DEA-C02 Exam Prep Engine
+                    </span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
+                        SnowPro® Advanced: Data Engineer (DEA-C02)
+                    </h2>
+                    <p class="text-slate-400 text-sm sm:text-base">
+                        Master all five DEA-C02 domains with interactive Multiple Choice and Multiple Select reveals or full 65-question weighted simulations. Zero backend, 100% private.
+                    </p>
+                </div>
+                <div class="absolute -right-10 -bottom-10 opacity-10 text-snowflake-500 pointer-events-none">
+                    <i data-lucide="snowflake" class="w-80 h-80"></i>
+                </div>
+            </div>
+
+            <!-- Mode Selector Cards -->
+            <div class="grid md:grid-cols-2 gap-6">
+                <!-- Mode 1: Domain Interactive -->
+                <div class="group bg-slate-950 border border-slate-800 hover:border-snowflake-500/50 rounded-2xl p-6 transition-all duration-300 hover:shadow-lg hover:shadow-snowflake-500/5 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <div class="w-12 h-12 rounded-xl bg-snowflake-500/10 text-snowflake-500 flex items-center justify-center border border-snowflake-500/20 group-hover:scale-110 transition-transform">
+                            <i data-lucide="sparkles" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">Domain-Wise Interactive Mode</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Study domain by domain across the DEA-C02 blueprint. Choose a specific topic or mix all questions, and reveal answers and detailed explanations immediately.
+                        </p>
+                        <div class="space-y-2 pt-2">
+                            <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Select DEA-C02 Domain</label>
+                            <select id="homeDomainSelect" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-200 focus:outline-none focus:border-snowflake-500">
+                                <option value="ALL">All Domains (Mixed Practice)</option>
+                                <option value="1.0 Data Movement">1.0 Data Movement (28%)</option>
+                                <option value="2.0 Performance Optimization">2.0 Performance Optimization (19%)</option>
+                                <option value="3.0 Storage and Data Protection">3.0 Storage and Data Protection (14%)</option>
+                                <option value="4.0 Data Governance">4.0 Data Governance (14%)</option>
+                                <option value="5.0 Data Transformation">5.0 Data Transformation (25%)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button onclick="startDomainPractice()" class="mt-6 w-full py-3 px-4 bg-snowflake-500 hover:bg-snowflake-600 text-slate-950 font-bold rounded-xl transition flex items-center justify-center gap-2">
+                        Start Interactive Practice <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Mode 2: Full Exam Simulator -->
+                <div class="group bg-slate-950 border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-6 transition-all duration-300 hover:shadow-lg hover:shadow-emerald-500/5 flex flex-col justify-between">
+                    <div class="space-y-4">
+                        <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center border border-emerald-500/20 group-hover:scale-110 transition-transform">
+                            <i data-lucide="timer" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-white">65-Question DEA-C02 Simulator</h3>
+                        <p class="text-slate-400 text-sm leading-relaxed">
+                            Simulate the real DEA-C02 exam environment with weighted domain targets (Movement 28%, Performance 19%, Storage & Protection 14%, Governance 14%, Transformation 25%).
+                        </p>
+                        <div class="bg-slate-900 p-3 rounded-lg border border-slate-800 text-xs text-slate-400 space-y-1">
+                            <div class="flex justify-between"><span>Total Questions:</span> <span class="text-slate-200 font-semibold">65 Questions (Weighted)</span></div>
+                            <div class="flex justify-between"><span>Question Types:</span> <span class="text-slate-200 font-semibold">Multiple Choice, Multiple Select</span></div>
+                            <div class="flex justify-between"><span>Passing Score:</span> <span class="text-emerald-400 font-semibold">750 / 1000 (75%)</span></div>
+                            <div class="flex justify-between"><span>Time Limit:</span> <span class="text-slate-200 font-semibold">115 Minutes</span></div>
+                        </div>
+                    </div>
+                    <button onclick="startFullExamModal()" class="mt-6 w-full py-3 px-4 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold rounded-xl transition flex items-center justify-center gap-2">
+                        Launch 65-Q Mock Exam <i data-lucide="play" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Domain Weightage Breakdown Card -->
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-bold text-white flex items-center gap-2">
+                        <i data-lucide="pie-chart" class="w-4 h-4 text-snowflake-500"></i> DEA-C02 Exam Domain Breakdown
+                    </h3>
+                    <span class="text-xs text-slate-400">65 Questions Total</span>
+                </div>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+                    <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-snowflake-500">Domain 1.0</span>
+                            <span class="px-2 py-0.5 rounded bg-snowflake-500/10 text-snowflake-400 font-bold">28% (18 Qs)</span>
+                        </div>
+                        <p class="text-slate-300 font-medium">Data Movement</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-snowflake-500">Domain 2.0</span>
+                            <span class="px-2 py-0.5 rounded bg-snowflake-500/10 text-snowflake-400 font-bold">19% (12 Qs)</span>
+                        </div>
+                        <p class="text-slate-300 font-medium">Performance Optimization</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-snowflake-500">Domain 3.0</span>
+                            <span class="px-2 py-0.5 rounded bg-snowflake-500/10 text-snowflake-400 font-bold">14% (9 Qs)</span>
+                        </div>
+                        <p class="text-slate-300 font-medium">Storage and Data Protection</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-snowflake-500">Domain 4.0</span>
+                            <span class="px-2 py-0.5 rounded bg-snowflake-500/10 text-snowflake-400 font-bold">14% (9 Qs)</span>
+                        </div>
+                        <p class="text-slate-300 font-medium">Data Governance</p>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1.5">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-snowflake-500">Domain 5.0</span>
+                            <span class="px-2 py-0.5 rounded bg-snowflake-500/10 text-snowflake-400 font-bold">25% (17 Qs)</span>
+                        </div>
+                        <p class="text-slate-300 font-medium">Data Transformation</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats & Question Management Prompt -->
+            <div class="grid md:grid-cols-3 gap-4">
+                <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex items-center space-x-4">
+                    <div class="p-3 bg-blue-500/10 text-blue-400 rounded-lg"><i data-lucide="award" class="w-6 h-6"></i></div>
+                    <div>
+                        <div class="text-xs text-slate-400">Total Exam Attempts</div>
+                        <div class="text-xl font-bold text-white" id="statAttempts">0</div>
+                    </div>
+                </div>
+                <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex items-center space-x-4">
+                    <div class="p-3 bg-emerald-500/10 text-emerald-400 rounded-lg"><i data-lucide="check-circle" class="w-6 h-6"></i></div>
+                    <div>
+                        <div class="text-xs text-slate-400">Avg Exam Score</div>
+                        <div class="text-xl font-bold text-white" id="statAvgScore">0%</div>
+                    </div>
+                </div>
+                <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex items-center space-x-4 cursor-pointer hover:bg-slate-900 transition" onclick="showView('editor')">
+                    <div class="p-3 bg-purple-500/10 text-purple-400 rounded-lg"><i data-lucide="edit-3" class="w-6 h-6"></i></div>
+                    <div>
+                        <div class="text-xs text-slate-400">Question Bank Manager</div>
+                        <div class="text-sm font-semibold text-purple-400 flex items-center gap-1">Add / Import Questions <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MODE 1: DOMAIN INTERACTIVE PRACTICE VIEW ==================== -->
+        <section id="view-practice" class="hidden max-w-6xl mx-auto space-y-6">
+            <!-- Header bar -->
+            <div class="flex items-center justify-between bg-slate-950 p-4 rounded-xl border border-slate-800">
+                <div class="flex items-center space-x-3">
+                    <button onclick="showView('home')" class="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition">
+                        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    </button>
+                    <div>
+                        <span class="text-xs font-semibold text-snowflake-500 uppercase tracking-wider" id="practiceDomainBadge">Domain</span>
+                        <h3 class="text-base font-bold text-white">Interactive Practice Mode</h3>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <!-- Live Correct Answer Percentage Indicator -->
+                    <div id="practiceScoreIndicator" class="hidden text-xs px-3 py-1.5 rounded-lg border flex items-center gap-2 bg-slate-900">
+                        <span class="text-slate-400">Accuracy:</span>
+                        <span id="practiceScoreText" class="font-bold">0%</span>
+                        <div class="w-16 bg-slate-800 rounded-full h-2 overflow-hidden">
+                            <div id="practiceScoreBar" class="h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="text-sm text-slate-400">
+                        Question <span id="practiceCurrentIdx" class="text-white font-bold">1</span> of <span id="practiceTotalCount" class="text-white font-bold">10</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-4 gap-6">
+                <!-- Question Main Section -->
+                <div class="lg:col-span-3 space-y-6">
+                    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
+                        <div class="space-y-2">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="practiceQuestionCategory" class="inline-block text-xs px-2.5 py-1 rounded-md bg-slate-800 text-slate-300 font-medium">Category</span>
+                                <span id="practiceTypeBadge" class="inline-block text-xs px-2.5 py-1 rounded-md bg-snowflake-500/20 text-snowflake-400 border border-snowflake-500/30 font-semibold">Multiple Choice</span>
+                            </div>
+                            <h2 id="practiceQuestionText" class="text-lg sm:text-xl font-semibold text-white leading-relaxed">
+                                Question loading...
+                            </h2>
+                        </div>
+
+                        <!-- Options -->
+                        <div id="practiceOptionsContainer" class="space-y-3">
+                            <!-- Dynamic rendering of options -->
+                        </div>
+
+                        <!-- Action / Submit Button -->
+                        <div class="flex items-center justify-between pt-4 border-t border-slate-800">
+                            <div class="flex items-center space-x-3">
+                                <button id="practiceResetBtn" onclick="resetPracticeQuestion()" class="text-xs text-slate-400 hover:text-white flex items-center gap-1">
+                                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Question
+                                </button>
+                                <button id="practicePrevBtn" onclick="prevPracticeQuestion()" class="hidden px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-semibold rounded-lg transition flex items-center gap-1">
+                                    <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Previous
+                                </button>
+                            </div>
+
+                            <div class="flex space-x-3">
+                                <button id="practiceSubmitBtn" onclick="submitPracticeAnswer()" class="px-5 py-2.5 bg-snowflake-500 hover:bg-snowflake-600 text-slate-950 font-bold rounded-xl transition flex items-center gap-2">
+                                    Submit Answer <i data-lucide="check" class="w-4 h-4"></i>
+                                </button>
+                                <button id="practiceNextBtn" onclick="nextPracticeQuestion()" class="hidden px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl transition flex items-center gap-2">
+                                    Next Question <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Reveal Explanation Box (Hidden initially) -->
+                        <div id="practiceExplanationBox" class="hidden p-5 rounded-xl border space-y-2">
+                            <div class="flex items-center gap-2 font-bold text-sm" id="practiceResultTitle">
+                                <!-- Correct / Incorrect Header -->
+                            </div>
+                            <div id="practiceExplanationText" class="text-sm text-slate-300 leading-relaxed pt-1">
+                                <!-- Explanation text -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Side: Interactive Practice Question Palette Navigator -->
+                <div class="space-y-4">
+                    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <h4 class="text-sm font-bold text-white flex items-center justify-between">
+                            Question Palette
+                            <span class="text-xs font-normal text-slate-400" id="practiceAnsweredCounter">0 / 0</span>
+                        </h4>
+                        
+                        <div id="practiceQuestionGrid" class="grid grid-cols-5 gap-2 max-h-80 overflow-y-auto custom-scrollbar p-1">
+                            <!-- Dynamically generated grid buttons -->
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-800 text-xs space-y-2 text-slate-400">
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-emerald-500"></span> Correct</div>
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-rose-500"></span> Incorrect</div>
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-snowflake-500"></span> Attempted</div>
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-slate-800 border border-slate-700"></span> Unanswered</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Incorrect Answers Review Summary (Visible at completion) -->
+            <div id="practiceIncorrectSummary" class="hidden space-y-6 pt-6 border-t border-slate-800">
+                <div class="bg-rose-950/20 border border-rose-500/30 p-6 rounded-2xl space-y-2 flex items-center justify-between">
+                    <div>
+                        <h3 class="text-xl font-bold text-rose-400 flex items-center gap-2">
+                            <i data-lucide="alert-circle" class="w-6 h-6"></i> Incorrect Questions Revision
+                        </h3>
+                        <p class="text-xs text-slate-400">Review all questions you answered incorrectly during this practice session.</p>
+                    </div>
+                    <button onclick="showView('home')" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold rounded-xl transition">
+                        Back to Dashboard
+                    </button>
+                </div>
+                <div id="practiceIncorrectList" class="space-y-6">
+                    <!-- Dynamic rendering of failed questions -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== MODE 2: 65-QUESTION EXAM SIMULATOR VIEW ==================== -->
+        <section id="view-exam" class="hidden space-y-6">
+            <!-- Exam Top Info Bar -->
+            <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center space-x-4">
+                    <span class="text-xs px-3 py-1 bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 rounded-full font-bold">TIMED SIMULATOR</span>
+                    <div class="text-sm font-semibold text-white">SnowPro® Advanced: Data Engineer (DEA-C02) Mock Exam</div>
+                </div>
+
+                <div class="flex items-center space-x-6">
+                    <!-- Timer -->
+                    <div class="flex items-center space-x-2 bg-slate-900 px-4 py-1.5 rounded-lg border border-slate-800">
+                        <i data-lucide="clock" class="w-4 h-4 text-snowflake-500"></i>
+                        <span id="examTimer" class="font-mono text-lg font-bold text-white">115:00</span>
+                    </div>
+
+                    <!-- Submit Exam Button -->
+                    <button onclick="confirmSubmitExam()" class="px-4 py-2 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-sm rounded-lg transition flex items-center gap-1.5">
+                        <i data-lucide="send" class="w-4 h-4"></i> Submit Full Exam
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-4 gap-6">
+                <!-- Question Main Section -->
+                <div class="lg:col-span-3 space-y-6">
+                    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span id="examQuestionDomain" class="px-2.5 py-1 bg-slate-800 rounded text-slate-300 font-medium">Domain</span>
+                                <span id="examTypeBadge" class="px-2.5 py-1 bg-snowflake-500/20 text-snowflake-400 border border-snowflake-500/30 rounded font-semibold">Multiple Choice</span>
+                            </div>
+                            <button id="examBookmarkBtn" onclick="toggleBookmarkCurrent()" class="flex items-center gap-1 hover:text-amber-400 transition">
+                                <i data-lucide="bookmark" class="w-4 h-4"></i> <span id="bookmarkBtnText">Bookmark</span>
+                            </button>
+                        </div>
+
+                        <h2 id="examQuestionText" class="text-lg sm:text-xl font-semibold text-white leading-relaxed">
+                            Exam Question Loading...
+                        </h2>
+
+                        <!-- Exam Options -->
+                        <div id="examOptionsContainer" class="space-y-3">
+                            <!-- Options list -->
+                        </div>
+
+                        <!-- Footer Navigation -->
+                        <div class="flex items-center justify-between pt-6 border-t border-slate-800">
+                            <button onclick="prevExamQuestion()" id="examPrevBtn" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-slate-300 font-semibold text-sm rounded-lg transition flex items-center gap-1">
+                                <i data-lucide="chevron-left" class="w-4 h-4"></i> Previous
+                            </button>
+                            <span class="text-xs text-slate-400">Question <strong class="text-white" id="examCurrentNum">1</strong> of <span id="examTotalNum">65</span></span>
+                            <button onclick="nextExamQuestion()" id="examNextBtn" class="px-4 py-2 bg-snowflake-500 hover:bg-snowflake-600 text-slate-950 font-semibold text-sm rounded-lg transition flex items-center gap-1">
+                                Next <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Side: Question Grid Navigator -->
+                <div class="space-y-4">
+                    <div class="bg-slate-950 border border-slate-800 rounded-2xl p-5 space-y-4">
+                        <h4 class="text-sm font-bold text-white flex items-center justify-between">
+                            Question Palette
+                            <span class="text-xs font-normal text-slate-400" id="answeredCounter">0 / 65</span>
+                        </h4>
+                        
+                        <div id="questionGrid" class="grid grid-cols-5 gap-2 max-h-80 overflow-y-auto custom-scrollbar p-1">
+                            <!-- Dynamically generated 1-65 grid buttons -->
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-800 text-xs space-y-2 text-slate-400">
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-snowflake-500"></span> Answered</div>
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-slate-800 border border-slate-700"></span> Unanswered</div>
+                            <div class="flex items-center gap-2"><span class="w-3 h-3 rounded bg-amber-500"></span> Bookmarked</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== EXAM RESULTS VIEW ==================== -->
+        <section id="view-results" class="hidden space-y-8 max-w-5xl mx-auto">
+            <!-- Results Overview Card -->
+            <div id="resultStatusCard" class="bg-slate-950 border border-slate-800 rounded-2xl p-8 text-center space-y-6 shadow-2xl relative overflow-hidden">
+                <div class="inline-flex p-4 rounded-full" id="resultBadgeIcon">
+                    <!-- Pass/Fail Icon -->
+                </div>
+                <div class="space-y-2">
+                    <h2 class="text-3xl font-extrabold text-white" id="resultStatusTitle">EXAM PASSED!</h2>
+                    <p class="text-slate-400 text-sm" id="resultStatusSub">SnowPro® Advanced: Data Engineer (DEA-C02) Simulation Complete</p>
+                </div>
+
+                <!-- Main Score Circle / Big Text -->
+                <div class="flex justify-center items-center gap-8 py-4">
+                    <div class="text-center">
+                        <div class="text-xs text-slate-400 uppercase font-semibold">Scaled Score</div>
+                        <div class="text-4xl font-extrabold text-snowflake-500" id="resultScaledScore">850 / 1000</div>
+                    </div>
+                    <div class="h-12 w-px bg-slate-800"></div>
+                    <div class="text-center">
+                        <div class="text-xs text-slate-400 uppercase font-semibold">Percentage</div>
+                        <div class="text-4xl font-extrabold text-white" id="resultPercentage">85%</div>
+                    </div>
+                </div>
+
+                <!-- Domain Breakdown Results -->
+                <div id="resultDomainBreakdown" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 text-left pt-2">
+                    <!-- Dynamically populated domain score breakdown -->
+                </div>
+
+                <div class="flex justify-center gap-4 pt-2">
+                    <button onclick="showView('home')" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm rounded-xl transition">
+                        Back to Dashboard
+                    </button>
+                    <button onclick="scrollToReview()" class="px-5 py-2.5 bg-snowflake-500 hover:bg-snowflake-600 text-slate-950 font-bold text-sm rounded-xl transition">
+                        Review Detailed Explanations
+                    </button>
+                </div>
+            </div>
+
+            <!-- Detailed Review List -->
+            <div class="space-y-4">
+                <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i data-lucide="file-text" class="w-5 h-5 text-snowflake-500"></i> Full Question-by-Question Review
+                </h3>
+                <div id="resultsReviewContainer" class="space-y-6">
+                    <!-- Dynamically filled with full answers + explanations -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== QUESTION MANAGER / NO-CODE EDITOR VIEW ==================== -->
+        <section id="view-editor" class="hidden space-y-8 max-w-5xl mx-auto">
+            <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-950 p-6 rounded-2xl border border-slate-800">
+                <div>
+                    <h2 class="text-2xl font-bold text-white">DEA-C02 Question Bank Manager</h2>
+                    <p class="text-slate-400 text-sm">Add custom Multiple Choice or Multiple Select questions, or import/export JSON backup files.</p>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <!-- Export JSON -->
+                    <button onclick="exportQuestionsJSON()" class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-snowflake-500 border border-snowflake-500/30 font-semibold text-sm rounded-xl transition flex items-center gap-2">
+                        <i data-lucide="download" class="w-4 h-4"></i> Export Backup (JSON)
+                    </button>
+                    <!-- Import JSON -->
+                    <label class="px-4 py-2 bg-snowflake-500 hover:bg-snowflake-600 text-slate-950 font-bold text-sm rounded-xl transition flex items-center gap-2 cursor-pointer">
+                        <i data-lucide="upload" class="w-4 h-4"></i> Import JSON
+                        <input type="file" id="importJsonInput" accept=".json" class="hidden" onchange="importQuestionsJSON(event)">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Add / Edit Question Form -->
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 sm:p-8 space-y-6">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-5 h-5 text-snowflake-500"></i> Add New DEA-C02 Question
+                </h3>
+
+                <form id="questionForm" onsubmit="handleSaveQuestion(event)" class="space-y-4">
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">DEA-C02 Domain Category</label>
+                            <select id="formDomain" required class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-snowflake-500">
+                                <option value="1.0 Data Movement">1.0 Data Movement (28%)</option>
+                                <option value="2.0 Performance Optimization">2.0 Performance Optimization (19%)</option>
+                                <option value="3.0 Storage and Data Protection">3.0 Storage and Data Protection (14%)</option>
+                                <option value="4.0 Data Governance">4.0 Data Governance (14%)</option>
+                                <option value="5.0 Data Transformation">5.0 Data Transformation (25%)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Correct Answer(s) — Check 1 for Multiple Choice, 2+ for Multiple Select</label>
+                            <div class="flex flex-wrap items-center gap-4 pt-2 bg-slate-900 p-2 rounded-lg border border-slate-700">
+                                <label class="flex items-center space-x-1.5 text-xs text-slate-200 cursor-pointer">
+                                    <input type="checkbox" name="formCorrectCheck" value="0" class="rounded text-snowflake-500 focus:ring-snowflake-500 bg-slate-800 border-slate-600">
+                                    <span>Option A</span>
+                                </label>
+                                <label class="flex items-center space-x-1.5 text-xs text-slate-200 cursor-pointer">
+                                    <input type="checkbox" name="formCorrectCheck" value="1" class="rounded text-snowflake-500 focus:ring-snowflake-500 bg-slate-800 border-slate-600">
+                                    <span>Option B</span>
+                                </label>
+                                <label class="flex items-center space-x-1.5 text-xs text-slate-200 cursor-pointer">
+                                    <input type="checkbox" name="formCorrectCheck" value="2" class="rounded text-snowflake-500 focus:ring-snowflake-500 bg-slate-800 border-slate-600">
+                                    <span>Option C</span>
+                                </label>
+                                <label class="flex items-center space-x-1.5 text-xs text-slate-200 cursor-pointer">
+                                    <input type="checkbox" name="formCorrectCheck" value="3" class="rounded text-snowflake-500 focus:ring-snowflake-500 bg-slate-800 border-slate-600">
+                                    <span>Option D</span>
+                                </label>
+                                <label class="flex items-center space-x-1.5 text-xs text-slate-200 cursor-pointer">
+                                    <input type="checkbox" name="formCorrectCheck" value="4" class="rounded text-snowflake-500 focus:ring-snowflake-500 bg-slate-800 border-slate-600">
+                                    <span>Option E (Optional)</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Question Scenario / Text</label>
+                        <textarea id="formQuestionText" required rows="3" placeholder="Enter the SnowPro Advanced Data Engineer DEA-C02 question..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-snowflake-500"></textarea>
+                    </div>
+
+                    <!-- Options A-E -->
+                    <div class="grid md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Option A</label>
+                            <input type="text" id="formOpt0" required placeholder="Option A text" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-snowflake-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Option B</label>
+                            <input type="text" id="formOpt1" required placeholder="Option B text" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-snowflake-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Option C</label>
+                            <input type="text" id="formOpt2" required placeholder="Option C text" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-snowflake-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Option D</label>
+                            <input type="text" id="formOpt3" required placeholder="Option D text" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-snowflake-500">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Option E (Optional — useful for Multiple Select questions)</label>
+                            <input type="text" id="formOpt4" placeholder="Leave blank for standard 4-option questions" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-snowflake-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 uppercase mb-1">Detailed Explanation</label>
+                        <textarea id="formExplanation" required rows="3" placeholder="Explain why the correct answer(s) are right and why others are incorrect..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-slate-100 focus:outline-none focus:border-snowflake-500"></textarea>
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-snowflake-500 hover:bg-snowflake-600 text-slate-950 font-bold rounded-xl transition flex items-center justify-center gap-2">
+                        <i data-lucide="plus" class="w-4 h-4"></i> Save Question to Bank
+                    </button>
+                </form>
+            </div>
+
+            <!-- Existing Questions Table / List -->
+            <div class="bg-slate-950 border border-slate-800 rounded-2xl p-6 space-y-4">
+                <h3 class="text-lg font-bold text-white">Current Question Bank (<span id="editorListCount">0</span>)</h3>
+                <div id="editorQuestionList" class="space-y-3 max-h-96 overflow-y-auto custom-scrollbar pr-2">
+                    <!-- List items -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- SCRIPT ENGINE -->
+    <script>
+        const DEA_C02_EXAM_CONFIG = {
+            totalQuestions: 65,
+            durationMinutes: 115,
+            passingScaledScore: 750
+        };
+
+        const DEA_C02_DOMAINS = [
+            { name: "1.0 Data Movement", weight: 28, targetQuestions: 18 },
+            { name: "2.0 Performance Optimization", weight: 19, targetQuestions: 12 },
+            { name: "3.0 Storage and Data Protection", weight: 14, targetQuestions: 9 },
+            { name: "4.0 Data Governance", weight: 14, targetQuestions: 9 },
+            { name: "5.0 Data Transformation", weight: 25, targetQuestions: 17 }
+        ];
+
+        // Default Sample Question Bank aligned to SnowPro Advanced: Data Engineer (DEA-C02)
+        let questionBank = [
+            {
+                id: 1,
+                domain: "1.0 Data Movement",
+                question: "A data engineer needs low-latency, high-throughput streaming ingestion of JSON rows directly into Snowflake tables via SDK without staging files first. Which feature best fits this requirement?",
+                options: [
+                    "Snowpipe with SQS event notifications",
+                    "Snowpipe Streaming API",
+                    "Bulk COPY INTO <table> from an internal stage",
+                    "External tables with AUTO_REFRESH = TRUE"
+                ],
+                correct: [1],
+                explanation: "Snowpipe Streaming writes rows directly to Snowflake tables via SDK APIs with low latency and high throughput without creating intermediate staged files."
+            },
+            {
+                id: 2,
+                domain: "1.0 Data Movement",
+                question: "Which file format and ingestion practices are recommended when loading large semi-structured JSON or Parquet files into Snowflake? (Select TWO)",
+                options: [
+                    "Split very large uncompressed files into ~100–250 MB compressed chunks",
+                    "Enable STRIP_OUTER_ARRAY when loading a top-level JSON array of objects",
+                    "Set ENFORCE_LENGTH = FALSE to bypass compression",
+                    "Always load single multi-gigabyte uncompressed JSON files in one COPY statement"
+                ],
+                correct: [0, 1],
+                explanation: "Sizing files appropriately (~100–250 MB compressed) improves parallelism, and STRIP_OUTER_ARRAY unpacks top-level JSON arrays into individual rows."
+            },
+            {
+                id: 3,
+                domain: "2.0 Performance Optimization",
+                question: "In Query Profile, a data engineer notices high 'Bytes scanned from cloud storage' and heavy partition pruning misses on a multi-terabyte table filtered frequently by event_date and tenant_id. What should they evaluate first?",
+                options: [
+                    "Defining a clustering key on high-value filter columns and checking clustering depth",
+                    "Increasing STATEMENT_TIMEOUT_IN_SECONDS to 86400",
+                    "Converting all VARCHAR columns to VARIANT",
+                    "Disabling the Query Result Cache"
+                ],
+                correct: [0],
+                explanation: "Poor partition pruning on large tables often benefits from evaluating clustering keys and clustering depth/overlap, alongside query predicate analysis."
+            },
+            {
+                id: 4,
+                domain: "2.0 Performance Optimization",
+                question: "Which warehouse scaling approach is best suited for handling bursts of concurrent user or BI queries without resizing a single warehouse larger?",
+                options: [
+                    "Multi-cluster virtual warehouse (Auto-scale mode)",
+                    "Single X-Small warehouse with MAX_CONCURRENCY_LEVEL = 1",
+                    "Cloning the database every 5 minutes",
+                    "Using ONLY the Cloud Services layer"
+                ],
+                correct: [0],
+                explanation: "Multi-cluster warehouses add or remove cluster instances dynamically to handle concurrency and queuing without increasing per-query compute size."
+            },
+            {
+                id: 5,
+                domain: "3.0 Storage and Data Protection",
+                question: "What is the maximum Time Travel retention period for a Permanent table on Snowflake Enterprise Edition or higher?",
+                options: [
+                    "1 day",
+                    "7 days",
+                    "90 days",
+                    "365 days"
+                ],
+                correct: [2],
+                explanation: "Enterprise Edition and above support up to 90 days of Time Travel for permanent tables (Standard Edition supports up to 1 day)."
+            },
+            {
+                id: 6,
+                domain: "3.0 Storage and Data Protection",
+                question: "Which statement accurately describes zero-copy cloning of a Snowflake table?",
+                options: [
+                    "It immediately duplicates all micro-partition data files and doubles storage costs",
+                    "It creates a metadata copy pointing to existing micro-partitions; additional storage is only incurred as subsequent changes diverge",
+                    "It disables Time Travel on the source table permanently",
+                    "It requires unloading data to S3 and reloading"
+                ],
+                correct: [1],
+                explanation: "Zero-copy cloning shares underlying micro-partitions initially at zero extra storage cost, charging only for new/modified data after the clone diverges."
+            },
+            {
+                id: 7,
+                domain: "4.0 Data Governance",
+                question: "Which Snowflake governance features help protect sensitive data and track data lineage across pipelines? (Select TWO)",
+                options: [
+                    "Dynamic Data Masking and Row Access Policies",
+                    "Object Tagging and Access History / Lineage views",
+                    "Warehouse Suspend/Resume schedules",
+                    "File Format type definitions"
+                ],
+                correct: [0, 1],
+                explanation: "Masking and row access policies enforce column/row-level security, while object tags and ACCESS_HISTORY support classification and lineage tracking."
+            },
+            {
+                id: 8,
+                domain: "5.0 Data Transformation",
+                question: "Which Snowflake object declaratively defines data transformations using a SQL query and automatically refreshes results based on a target lag or upstream changes?",
+                options: [
+                    "Dynamic Table",
+                    "Materialized View over external tables only",
+                    "Transient Stage",
+                    "Sequence object"
+                ],
+                correct: [0],
+                explanation: "Dynamic Tables define transformations declaratively with SQL and refresh automatically according to a configured TARGET_LAG."
+            },
+            {
+                id: 9,
+                domain: "5.0 Data Transformation",
+                question: "Which combination of Snowflake features is traditionally used to build incremental change-data-capture (CDC) pipelines that process only new or modified rows? (Select TWO)",
+                options: [
+                    "Streams",
+                    "Tasks",
+                    "Resource Monitors",
+                    "Network Policies"
+                ],
+                correct: [0, 1],
+                explanation: "Streams track DML change records (inserts, updates, deletes) via table offsets, and Tasks schedule SQL or stored procedures to consume and merge those changes."
+            }
+        ];
+
+        const STORAGE_KEY_QUESTIONS = 'snowpro_dea_c02_questions';
+        const STORAGE_KEY_ATTEMPTS = 'snowpro_dea_c02_attempts';
+        const STORAGE_KEY_SCORE = 'snowpro_dea_c02_total_score';
+
+        // Load saved questions from localStorage if available
+        if (localStorage.getItem(STORAGE_KEY_QUESTIONS)) {
+            try {
+                const loaded = JSON.parse(localStorage.getItem(STORAGE_KEY_QUESTIONS));
+                questionBank = loaded.map(q => ({
+                    ...q,
+                    correct: Array.isArray(q.correct) ? q.correct : [q.correct]
+                }));
+            } catch (e) {
+                console.error("Error loading local question bank", e);
+            }
+        }
+
+        function arraysEqual(a, b) {
+            if (!Array.isArray(a) || !Array.isArray(b)) return false;
+            if (a.length !== b.length) return false;
+            const sortedA = [...a].sort((x, y) => x - y);
+            const sortedB = [...b].sort((x, y) => x - y);
+            return sortedA.every((val, index) => val === sortedB[index]);
+        }
+
+        // App State
+        let currentView = 'home';
+        let practiceQueue = [];
+        let practiceIndex = 0;
+        let practiceUserChoices = {};
+        let practiceAttemptStatus = {};
+        
+        let examQueue = [];
+        let examIndex = 0;
+        let examAnswers = {};
+        let examBookmarks = new Set();
+        let examTimerInterval = null;
+        let examTimeRemaining = DEA_C02_EXAM_CONFIG.durationMinutes * 60;
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateQuestionCountBadge();
+            updateDashboardStats();
+            populateHomeDomainDropdown();
+            lucide.createIcons();
+        });
+
+        function showView(viewId) {
+            document.querySelectorAll('main > section').forEach(sec => sec.classList.add('hidden'));
+            document.getElementById(`view-${viewId}`).classList.remove('hidden');
+            currentView = viewId;
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            if (viewId === 'editor') {
+                renderEditorQuestionList();
+            }
+            lucide.createIcons();
+        }
+
+        function updateQuestionCountBadge() {
+            document.getElementById('totalQuestionsCount').innerText = questionBank.length;
+        }
+
+        function populateHomeDomainDropdown() {
+            const select = document.getElementById('homeDomainSelect');
+            select.innerHTML = `<option value="ALL">All Domains (Mixed Practice)</option>` +
+                DEA_C02_DOMAINS.map(d => `<option value="${d.name}">${d.name} (${d.weight}%)</option>`).join('');
+        }
+
+        function updateDashboardStats() {
+            const attempts = localStorage.getItem(STORAGE_KEY_ATTEMPTS) || 0;
+            const totalScore = localStorage.getItem(STORAGE_KEY_SCORE) || 0;
+            const avg = attempts > 0 ? Math.round(totalScore / attempts) : 0;
+
+            document.getElementById('statAttempts').innerText = attempts;
+            document.getElementById('statAvgScore').innerText = `${avg}%`;
+        }
+
+        // ==================== MODE 1: DOMAIN INTERACTIVE PRACTICE LOGIC ====================
+        function startDomainPractice() {
+            const domain = document.getElementById('homeDomainSelect').value;
+            if (domain === 'ALL') {
+                practiceQueue = [...questionBank];
+            } else {
+                practiceQueue = questionBank.filter(q => q.domain === domain);
+            }
+
+            if (practiceQueue.length === 0) {
+                alert("No questions found for this domain. Please add some questions using the Question Manager.");
+                return;
+            }
+
+            practiceQueue.sort(() => Math.random() - 0.5);
+            practiceIndex = 0;
+            practiceUserChoices = {};
+            practiceAttemptStatus = {};
+
+            document.getElementById('practiceDomainBadge').innerText = domain === 'ALL' ? 'All DEA-C02 Domains Mixed' : domain;
+            document.getElementById('practiceTotalCount').innerText = practiceQueue.length;
+
+            document.getElementById('practiceIncorrectSummary').classList.add('hidden');
+            showView('practice');
+            updatePracticeScoreIndicator();
+            renderPracticeGrid();
+            loadPracticeQuestion();
+        }
+
+        function updatePracticeScoreIndicator() {
+            const evaluatedEntries = Object.values(practiceAttemptStatus);
+            const totalAttempted = evaluatedEntries.length;
+            const indicatorEl = document.getElementById('practiceScoreIndicator');
+
+            if (totalAttempted === 0) {
+                indicatorEl.classList.add('hidden');
+                return;
+            }
+
+            indicatorEl.classList.remove('hidden');
+            const correctCount = evaluatedEntries.filter(status => status === true).length;
+            const percentage = Math.round((correctCount / totalAttempted) * 100);
+
+            document.getElementById('practiceScoreText').innerText = `${percentage}% (${correctCount}/${totalAttempted})`;
+            
+            const bar = document.getElementById('practiceScoreBar');
+            bar.style.width = `${percentage}%`;
+            
+            if (percentage >= 75) {
+                bar.className = 'h-2 rounded-full transition-all duration-300 bg-emerald-500';
+            } else {
+                bar.className = 'h-2 rounded-full transition-all duration-300 bg-rose-500';
+            }
+        }
+
+        function renderPracticeGrid() {
+            const grid = document.getElementById('practiceQuestionGrid');
+            grid.innerHTML = '';
+
+            practiceQueue.forEach((_, idx) => {
+                const btn = document.createElement('button');
+                const isAttempted = practiceAttemptStatus[idx] !== undefined;
+                const isCorrect = practiceAttemptStatus[idx] === true;
+                const isCurrent = practiceIndex === idx;
+
+                let bgClass = "bg-slate-900 border-slate-800 text-slate-300";
+                if (isAttempted) {
+                    bgClass = isCorrect ? "bg-emerald-500 text-slate-950 font-bold border-emerald-500" : "bg-rose-500 text-slate-950 font-bold border-rose-500";
+                } else if (practiceUserChoices[idx] !== undefined) {
+                    bgClass = "bg-snowflake-500 text-slate-950 font-bold border-snowflake-500";
+                }
+
+                if (isCurrent) {
+                    bgClass += " ring-2 ring-white";
+                }
+
+                btn.className = `h-9 rounded text-xs font-medium border flex items-center justify-center transition ${bgClass}`;
+                btn.innerText = idx + 1;
+                btn.onclick = () => jumpToPracticeQuestion(idx);
+                grid.appendChild(btn);
+            });
+
+            const attemptedCount = Object.keys(practiceAttemptStatus).length;
+            document.getElementById('practiceAnsweredCounter').innerText = `${attemptedCount} / ${practiceQueue.length}`;
+        }
+
+        function jumpToPracticeQuestion(idx) {
+            practiceIndex = idx;
+            loadPracticeQuestion();
+            renderPracticeGrid();
+        }
+
+        function renderPracticeIncorrectSummary() {
+            const container = document.getElementById('practiceIncorrectList');
+            container.innerHTML = '';
+
+            let incorrectIndices = [];
+            practiceQueue.forEach((q, idx) => {
+                if (practiceAttemptStatus[idx] === false) {
+                    incorrectIndices.push(idx);
+                }
+            });
+
+            const summarySection = document.getElementById('practiceIncorrectSummary');
+
+            if (incorrectIndices.length === 0) {
+                summarySection.classList.remove('hidden');
+                container.innerHTML = `
+                    <div class="p-6 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-200 text-center font-bold">
+                        Perfect Score! You answered all questions correctly in this session!
+                    </div>
+                `;
+                return;
+            }
+
+            incorrectIndices.forEach(qIdx => {
+                const q = practiceQueue[qIdx];
+                const userChoice = practiceUserChoices[qIdx] || [];
+
+                const div = document.createElement('div');
+                div.className = 'p-6 rounded-2xl border border-rose-500/30 bg-slate-950 space-y-4';
+
+                let optionsHtml = '';
+                q.options.forEach((opt, oIdx) => {
+                    const letter = String.fromCharCode(65 + oIdx);
+                    let optStyle = "border-slate-800 bg-slate-900/50 text-slate-300";
+                    const isTargetCorrect = q.correct.includes(oIdx);
+                    const isSelected = userChoice.includes(oIdx);
+
+                    if (isTargetCorrect) {
+                        optStyle = "bg-emerald-500/20 border-emerald-500/50 text-emerald-200 font-semibold";
+                    } else if (isSelected && !isTargetCorrect) {
+                        optStyle = "bg-rose-500/20 border-rose-500/50 text-rose-200 font-semibold";
+                    }
+                    optionsHtml += `<div class="p-3 rounded-xl border text-sm ${optStyle}"><strong class="mr-2">${letter}.</strong>${opt}</div>`;
+                });
+
+                div.innerHTML = `
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 font-medium">Question ${qIdx + 1}: ${q.domain}</span>
+                        <span class="font-bold flex items-center gap-1 text-rose-400">
+                            <i data-lucide="x-circle" class="w-4 h-4"></i> Incorrect Answer
+                        </span>
+                    </div>
+                    <h4 class="text-base font-semibold text-white">${q.question}</h4>
+                    <div class="space-y-2 pt-2">${optionsHtml}</div>
+                    <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 space-y-1">
+                        <strong class="text-snowflake-500">Explanation:</strong>
+                        <p class="leading-relaxed">${q.explanation}</p>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+
+            summarySection.classList.remove('hidden');
+            lucide.createIcons();
+            summarySection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function loadPracticeQuestion() {
+            const q = practiceQueue[practiceIndex];
+            const isMulti = q.correct.length > 1;
+
+            document.getElementById('practiceCurrentIdx').innerText = practiceIndex + 1;
+            document.getElementById('practiceQuestionCategory').innerText = q.domain;
+            document.getElementById('practiceQuestionText').innerText = q.question;
+
+            const prevBtn = document.getElementById('practicePrevBtn');
+            if (practiceIndex > 0) {
+                prevBtn.classList.remove('hidden');
+            } else {
+                prevBtn.classList.add('hidden');
+            }
+
+            const typeBadge = document.getElementById('practiceTypeBadge');
+            if (isMulti) {
+                typeBadge.innerText = `Multiple Select (Choose ${q.correct.length})`;
+                typeBadge.className = "inline-block text-xs px-2.5 py-1 rounded-md bg-amber-500/20 text-amber-400 border border-amber-500/30 font-semibold";
+            } else {
+                typeBadge.innerText = "Multiple Choice";
+                typeBadge.className = "inline-block text-xs px-2.5 py-1 rounded-md bg-snowflake-500/20 text-snowflake-400 border border-snowflake-500/30 font-semibold";
+            }
+
+            const container = document.getElementById('practiceOptionsContainer');
+            container.innerHTML = '';
+
+            const savedChoices = practiceUserChoices[practiceIndex] || [];
+            const isAlreadySubmitted = practiceAttemptStatus[practiceIndex] !== undefined;
+
+            q.options.forEach((opt, idx) => {
+                const letter = String.fromCharCode(65 + idx);
+                const div = document.createElement('div');
+                
+                let isChecked = savedChoices.includes(idx);
+                let extraStyling = "border-slate-800 bg-slate-900/50 hover:bg-slate-900";
+
+                if (isAlreadySubmitted) {
+                    if (q.correct.includes(idx)) {
+                        extraStyling = "bg-emerald-500/15 border-emerald-500/60";
+                    } else if (savedChoices.includes(idx) && !q.correct.includes(idx)) {
+                        extraStyling = "bg-rose-500/15 border-rose-500/60";
+                    }
+                }
+
+                div.className = `flex items-start space-x-3 p-3.5 rounded-xl border cursor-pointer transition option-row ${extraStyling}`;
+                
+                const inputType = isMulti ? 'checkbox' : 'radio';
+                const inputName = isMulti ? `pOpt_${idx}` : 'practiceOpt';
+
+                div.innerHTML = `
+                    <input type="${inputType}" name="${inputName}" value="${idx}" ${isChecked ? 'checked' : ''} ${isAlreadySubmitted ? 'disabled' : ''} id="pOpt_${idx}" class="mt-1 ${isMulti ? 'rounded' : ''} text-snowflake-500 focus:ring-snowflake-500 bg-slate-900 border-slate-700">
+                    <label for="pOpt_${idx}" class="text-sm text-slate-200 cursor-pointer flex-1"><strong class="text-snowflake-500 mr-2">${letter}.</strong>${opt}</label>
+                `;
+                
+                if (!isAlreadySubmitted) {
+                    div.onclick = (e) => {
+                        if (e.target.tagName !== 'INPUT') {
+                            const input = document.getElementById(`pOpt_${idx}`);
+                            input.checked = isMulti ? !input.checked : true;
+                        }
+                    };
+                }
+                container.appendChild(div);
+            });
+
+            const expBox = document.getElementById('practiceExplanationBox');
+            if (isAlreadySubmitted) {
+                const isCorrect = practiceAttemptStatus[practiceIndex];
+                expBox.classList.remove('hidden');
+                expBox.className = `p-5 rounded-xl border space-y-2 ${isCorrect ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200' : 'bg-rose-500/10 border-rose-500/30 text-rose-200'}`;
+                
+                const correctLetters = q.correct.map(i => String.fromCharCode(65 + i)).join(', ');
+                document.getElementById('practiceResultTitle').innerHTML = isCorrect ? 
+                    `<i data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i> <span class="text-emerald-400 font-bold">Correct!</span>` :
+                    `<i data-lucide="x-circle" class="w-5 h-5 text-rose-400"></i> <span class="text-rose-400 font-bold">Incorrect. Correct Answer(s): Option ${correctLetters}</span>`;
+                
+                document.getElementById('practiceExplanationText').innerText = q.explanation;
+
+                document.getElementById('practiceSubmitBtn').classList.add('hidden');
+                if (practiceIndex < practiceQueue.length - 1) {
+                    document.getElementById('practiceNextBtn').classList.remove('hidden');
+                } else {
+                    document.getElementById('practiceNextBtn').classList.add('hidden');
+                }
+            } else {
+                expBox.classList.add('hidden');
+                document.getElementById('practiceSubmitBtn').classList.remove('hidden');
+                document.getElementById('practiceNextBtn').classList.add('hidden');
+            }
+
+            if (Object.keys(practiceAttemptStatus).length === practiceQueue.length) {
+                renderPracticeIncorrectSummary();
+            } else {
+                document.getElementById('practiceIncorrectSummary').classList.add('hidden');
+            }
+
+            renderPracticeGrid();
+            lucide.createIcons();
+        }
+
+        function submitPracticeAnswer() {
+            const q = practiceQueue[practiceIndex];
+            const isMulti = q.correct.length > 1;
+
+            let chosenIndices = [];
+            if (isMulti) {
+                const checkboxes = document.querySelectorAll('#practiceOptionsContainer input[type="checkbox"]:checked');
+                chosenIndices = Array.from(checkboxes).map(cb => parseInt(cb.value));
+            } else {
+                const selected = document.querySelector('input[name="practiceOpt"]:checked');
+                if (selected) chosenIndices = [parseInt(selected.value)];
+            }
+
+            if (chosenIndices.length === 0) {
+                alert("Please select your answer option(s) first.");
+                return;
+            }
+
+            practiceUserChoices[practiceIndex] = chosenIndices;
+            const isCorrect = arraysEqual(chosenIndices, q.correct);
+            practiceAttemptStatus[practiceIndex] = isCorrect;
+
+            updatePracticeScoreIndicator();
+
+            const rows = document.querySelectorAll('#practiceOptionsContainer > div');
+            rows.forEach((row, idx) => {
+                const input = row.querySelector('input');
+                input.disabled = true;
+                if (q.correct.includes(idx)) {
+                    row.classList.add('bg-emerald-500/15', 'border-emerald-500/60');
+                } else if (chosenIndices.includes(idx) && !isCorrect) {
+                    row.classList.add('bg-rose-500/15', 'border-rose-500/60');
+                }
+            });
+
+            const expBox = document.getElementById('practiceExplanationBox');
+            expBox.classList.remove('hidden');
+            expBox.className = `p-5 rounded-xl border space-y-2 ${isCorrect ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200' : 'bg-rose-500/10 border-rose-500/30 text-rose-200'}`;
+            
+            const correctLetters = q.correct.map(i => String.fromCharCode(65 + i)).join(', ');
+            document.getElementById('practiceResultTitle').innerHTML = isCorrect ? 
+                `<i data-lucide="check-circle" class="w-5 h-5 text-emerald-400"></i> <span class="text-emerald-400 font-bold">Correct!</span>` :
+                `<i data-lucide="x-circle" class="w-5 h-5 text-rose-400"></i> <span class="text-rose-400 font-bold">Incorrect. Correct Answer(s): Option ${correctLetters}</span>`;
+            
+            document.getElementById('practiceExplanationText').innerText = q.explanation;
+
+            document.getElementById('practiceSubmitBtn').classList.add('hidden');
+            if (practiceIndex < practiceQueue.length - 1) {
+                document.getElementById('practiceNextBtn').classList.remove('hidden');
+            }
+
+            if (Object.keys(practiceAttemptStatus).length === practiceQueue.length) {
+                renderPracticeIncorrectSummary();
+            }
+
+            renderPracticeGrid();
+            lucide.createIcons();
+        }
+
+        function nextPracticeQuestion() {
+            if (practiceIndex < practiceQueue.length - 1) {
+                practiceIndex++;
+                loadPracticeQuestion();
+            }
+        }
+
+        function prevPracticeQuestion() {
+            if (practiceIndex > 0) {
+                practiceIndex--;
+                loadPracticeQuestion();
+            }
+        }
+
+        function resetPracticeQuestion() {
+            delete practiceUserChoices[practiceIndex];
+            delete practiceAttemptStatus[practiceIndex];
+            updatePracticeScoreIndicator();
+            loadPracticeQuestion();
+        }
+
+        // ==================== MODE 2: 65-QUESTION EXAM SIMULATOR LOGIC ====================
+        function startFullExamModal() {
+            if (questionBank.length < 5) {
+                alert("You need at least 5 questions in your question bank to simulate an exam. Please add more questions.");
+                showView('editor');
+                return;
+            }
+
+            if (confirm(`Are you ready to launch the ${DEA_C02_EXAM_CONFIG.totalQuestions}-question SnowPro® Advanced: Data Engineer (DEA-C02) timed mock exam? A ${DEA_C02_EXAM_CONFIG.durationMinutes}-minute timer will begin.`)) {
+                buildWeightedExamQueue();
+                examIndex = 0;
+                examAnswers = {};
+                examBookmarks.clear();
+                examTimeRemaining = DEA_C02_EXAM_CONFIG.durationMinutes * 60;
+
+                showView('exam');
+                renderExamGrid();
+                loadExamQuestion();
+                startExamTimer();
+            }
+        }
+
+        function buildWeightedExamQueue() {
+            const targetCount = DEA_C02_EXAM_CONFIG.totalQuestions;
+            const targets = {};
+            DEA_C02_DOMAINS.forEach(d => {
+                targets[d.name] = d.targetQuestions;
+            });
+
+            examQueue = [];
+
+            const grouped = {};
+            Object.keys(targets).forEach(dom => {
+                grouped[dom] = questionBank.filter(q => q.domain === dom);
+            });
+
+            function pickRandom(arr, n) {
+                const shuffled = [...arr].sort(() => 0.5 - Math.random());
+                return shuffled.slice(0, n);
+            }
+
+            Object.keys(targets).forEach(dom => {
+                const needed = targets[dom];
+                const pool = grouped[dom] || [];
+                if (pool.length >= needed) {
+                    examQueue.push(...pickRandom(pool, needed));
+                } else {
+                    examQueue.push(...pool);
+                    let shortfall = needed - pool.length;
+                    while (shortfall > 0 && pool.length > 0) {
+                        const extra = pool[Math.floor(Math.random() * pool.length)];
+                        examQueue.push({...extra});
+                        shortfall--;
+                    }
+                }
+            });
+
+            while (examQueue.length < targetCount && questionBank.length > 0) {
+                const randomQ = questionBank[Math.floor(Math.random() * questionBank.length)];
+                examQueue.push({...randomQ});
+            }
+
+            examQueue.sort(() => Math.random() - 0.5);
+            examQueue = examQueue.slice(0, targetCount);
+        }
+
+        function startExamTimer() {
+            if (examTimerInterval) clearInterval(examTimerInterval);
+            
+            const initialMins = Math.floor(examTimeRemaining / 60);
+            const initialSecs = examTimeRemaining % 60;
+            document.getElementById('examTimer').innerText = `${String(initialMins).padStart(2, '0')}:${String(initialSecs).padStart(2, '0')}`;
+
+            examTimerInterval = setInterval(() => {
+                examTimeRemaining--;
+                const mins = Math.floor(examTimeRemaining / 60);
+                const secs = examTimeRemaining % 60;
+                document.getElementById('examTimer').innerText = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+                if (examTimeRemaining <= 0) {
+                    clearInterval(examTimerInterval);
+                    alert("Time is up! Your exam will now be automatically submitted.");
+                    submitExam();
+                }
+            }, 1000);
+        }
+
+        function renderExamGrid() {
+            const grid = document.getElementById('questionGrid');
+            grid.innerHTML = '';
+
+            examQueue.forEach((_, idx) => {
+                const btn = document.createElement('button');
+                btn.id = `gridBtn_${idx}`;
+                const userAns = examAnswers[idx];
+                const isAnswered = Array.isArray(userAns) ? userAns.length > 0 : userAns !== undefined;
+                const isBookmarked = examBookmarks.has(idx);
+                const isCurrent = examIndex === idx;
+
+                let bgClass = "bg-slate-900 border-slate-800 text-slate-300";
+                if (isAnswered) bgClass = "bg-snowflake-500 text-slate-950 font-bold border-snowflake-500";
+                if (isBookmarked) bgClass = "bg-amber-500 text-slate-950 font-bold border-amber-500";
+                if (isCurrent) bgClass += " ring-2 ring-white";
+
+                btn.className = `h-9 rounded text-xs font-medium border flex items-center justify-center transition ${bgClass}`;
+                btn.innerText = idx + 1;
+                btn.onclick = () => jumpToExamQuestion(idx);
+                grid.appendChild(btn);
+            });
+
+            updateAnsweredCounter();
+        }
+
+        function updateAnsweredCounter() {
+            const answeredCount = Object.keys(examAnswers).filter(k => {
+                const val = examAnswers[k];
+                return Array.isArray(val) ? val.length > 0 : val !== undefined;
+            }).length;
+            document.getElementById('answeredCounter').innerText = `${answeredCount} / ${examQueue.length}`;
+        }
+
+        function loadExamQuestion() {
+            const q = examQueue[examIndex];
+            const isMulti = q.correct.length > 1;
+
+            document.getElementById('examCurrentNum').innerText = examIndex + 1;
+            document.getElementById('examTotalNum').innerText = examQueue.length;
+            document.getElementById('examQuestionDomain').innerText = q.domain;
+            document.getElementById('examQuestionText').innerText = q.question;
+
+            const typeBadge = document.getElementById('examTypeBadge');
+            if (isMulti) {
+                typeBadge.innerText = `Multiple Select (Choose ${q.correct.length})`;
+                typeBadge.className = "px-2.5 py-1 bg-amber-500/20 text-amber-400 border border-amber-500/30 rounded font-semibold";
+            } else {
+                typeBadge.innerText = "Multiple Choice";
+                typeBadge.className = "px-2.5 py-1 bg-snowflake-500/20 text-snowflake-400 border border-snowflake-500/30 rounded font-semibold";
+            }
+
+            const isBookmarked = examBookmarks.has(examIndex);
+            document.getElementById('bookmarkBtnText').innerText = isBookmarked ? 'Bookmarked' : 'Bookmark';
+            document.getElementById('examBookmarkBtn').className = `flex items-center gap-1 transition ${isBookmarked ? 'text-amber-400 font-bold' : 'hover:text-amber-400 text-slate-400'}`;
+
+            const container = document.getElementById('examOptionsContainer');
+            container.innerHTML = '';
+
+            const currentUserAns = examAnswers[examIndex] || (isMulti ? [] : null);
+
+            q.options.forEach((opt, idx) => {
+                const letter = String.fromCharCode(65 + idx);
+                const isChecked = isMulti ? (currentUserAns.includes(idx)) : (currentUserAns === idx);
+                
+                const div = document.createElement('div');
+                div.className = `flex items-start space-x-3 p-3.5 rounded-xl border transition cursor-pointer ${isChecked ? 'bg-snowflake-500/10 border-snowflake-500/50 text-white' : 'border-slate-800 bg-slate-900/50 hover:bg-slate-900 text-slate-200'}`;
+                
+                const inputType = isMulti ? 'checkbox' : 'radio';
+                const inputName = isMulti ? `eOpt_${idx}` : 'examOpt';
+
+                div.innerHTML = `
+                    <input type="${inputType}" name="${inputName}" value="${idx}" ${isChecked ? 'checked' : ''} id="eOpt_${idx}" class="mt-1 ${isMulti ? 'rounded' : ''} text-snowflake-500 focus:ring-snowflake-500 bg-slate-900 border-slate-700">
+                    <label for="eOpt_${idx}" class="text-sm cursor-pointer flex-1"><strong class="text-snowflake-500 mr-2">${letter}.</strong>${opt}</label>
+                `;
+                
+                div.onclick = (e) => {
+                    if (isMulti) {
+                        if (e.target.tagName !== 'INPUT') {
+                            const input = document.getElementById(`eOpt_${idx}`);
+                            input.checked = !input.checked;
+                        }
+                        const checkedBoxValues = Array.from(container.querySelectorAll('input[type="checkbox"]:checked')).map(cb => parseInt(cb.value));
+                        examAnswers[examIndex] = checkedBoxValues;
+                    } else {
+                        document.getElementById(`eOpt_${idx}`).checked = true;
+                        examAnswers[examIndex] = idx;
+                    }
+                    renderExamGrid();
+                    loadExamQuestion();
+                };
+                container.appendChild(div);
+            });
+
+            document.getElementById('examPrevBtn').disabled = examIndex === 0;
+            lucide.createIcons();
+        }
+
+        function jumpToExamQuestion(idx) {
+            examIndex = idx;
+            renderExamGrid();
+            loadExamQuestion();
+        }
+
+        function nextExamQuestion() {
+            if (examIndex < examQueue.length - 1) {
+                examIndex++;
+                renderExamGrid();
+                loadExamQuestion();
+            }
+        }
+
+        function prevExamQuestion() {
+            if (examIndex > 0) {
+                examIndex--;
+                renderExamGrid();
+                loadExamQuestion();
+            }
+        }
+
+        function toggleBookmarkCurrent() {
+            if (examBookmarks.has(examIndex)) {
+                examBookmarks.delete(examIndex);
+            } else {
+                examBookmarks.add(examIndex);
+            }
+            renderExamGrid();
+            loadExamQuestion();
+        }
+
+        function confirmSubmitExam() {
+            const answeredCount = Object.keys(examAnswers).filter(k => {
+                const val = examAnswers[k];
+                return Array.isArray(val) ? val.length > 0 : val !== undefined;
+            }).length;
+            const unanswered = examQueue.length - answeredCount;
+            
+            let msg = `You have answered ${answeredCount} out of ${examQueue.length} questions.`;
+            if (unanswered > 0) {
+                msg += ` You still have ${unanswered} unanswered questions.`;
+            }
+            msg += ` Are you ready to submit and view your final score?`;
+
+            if (confirm(msg)) {
+                submitExam();
+            }
+        }
+
+        function submitExam() {
+            if (examTimerInterval) clearInterval(examTimerInterval);
+
+            let correctCount = 0;
+            const domainStats = {};
+            DEA_C02_DOMAINS.forEach(d => {
+                domainStats[d.name] = { correct: 0, total: 0, weight: d.weight };
+            });
+
+            examQueue.forEach((q, idx) => {
+                const userAns = examAnswers[idx];
+                const isMulti = q.correct.length > 1;
+                const isCorrect = isMulti ? (Array.isArray(userAns) && arraysEqual(userAns, q.correct)) : (userAns === q.correct[0]);
+                
+                if (domainStats[q.domain]) {
+                    domainStats[q.domain].total++;
+                    if (isCorrect) domainStats[q.domain].correct++;
+                }
+
+                if (isCorrect) {
+                    correctCount++;
+                }
+            });
+
+            const percentage = Math.round((correctCount / examQueue.length) * 100);
+            const scaledScore = Math.round((percentage / 100) * 1000);
+            const passed = scaledScore >= DEA_C02_EXAM_CONFIG.passingScaledScore;
+
+            const attempts = parseInt(localStorage.getItem(STORAGE_KEY_ATTEMPTS) || 0) + 1;
+            const totalScoreAcc = parseInt(localStorage.getItem(STORAGE_KEY_SCORE) || 0) + percentage;
+            localStorage.setItem(STORAGE_KEY_ATTEMPTS, attempts);
+            localStorage.setItem(STORAGE_KEY_SCORE, totalScoreAcc);
+            updateDashboardStats();
+
+            showView('results');
+            
+            const card = document.getElementById('resultStatusCard');
+            card.className = `border rounded-2xl p-8 text-center space-y-6 shadow-2xl relative overflow-hidden ${passed ? 'bg-emerald-950/20 border-emerald-500/30' : 'bg-rose-950/20 border-rose-500/30'}`;
+            
+            document.getElementById('resultBadgeIcon').className = `inline-flex p-4 rounded-full ${passed ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'}`;
+            document.getElementById('resultBadgeIcon').innerHTML = passed ? `<i data-lucide="award" class="w-12 h-12"></i>` : `<i data-lucide="alert-triangle" class="w-12 h-12"></i>`;
+            
+            document.getElementById('resultStatusTitle').innerText = passed ? "EXAM PASSED!" : "EXAM NOT PASSED";
+            document.getElementById('resultStatusTitle').className = `text-3xl font-extrabold ${passed ? 'text-emerald-400' : 'text-rose-400'}`;
+            document.getElementById('resultStatusSub').innerText = `You scored ${correctCount} out of ${examQueue.length} correct. Passing threshold is ${DEA_C02_EXAM_CONFIG.passingScaledScore} / 1000.`;
+
+            document.getElementById('resultScaledScore').innerText = `${scaledScore} / 1000`;
+            document.getElementById('resultPercentage').innerText = `${percentage}%`;
+
+            const domainBreakdownEl = document.getElementById('resultDomainBreakdown');
+            domainBreakdownEl.innerHTML = DEA_C02_DOMAINS.map((d, idx) => {
+                const st = domainStats[d.name];
+                const domPct = st.total > 0 ? Math.round((st.correct / st.total) * 100) : 0;
+                const colorClass = domPct >= 75 ? 'text-emerald-400' : 'text-rose-400';
+                return `
+                    <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 space-y-1">
+                        <div class="flex justify-between text-xs font-bold">
+                            <span class="text-slate-400">Domain ${idx + 1}.0 (${d.weight}%)</span>
+                            <span class="${colorClass}">${domPct}%</span>
+                        </div>
+                        <div class="text-xs text-slate-300 truncate" title="${d.name}">${d.name.replace(/^\d+\.\d+\s/, '')}</div>
+                        <div class="text-[11px] text-slate-500">${st.correct} / ${st.total} correct</div>
+                    </div>
+                `;
+            }).join('');
+
+            const reviewContainer = document.getElementById('resultsReviewContainer');
+            reviewContainer.innerHTML = '';
+
+            examQueue.forEach((q, idx) => {
+                const userAns = examAnswers[idx];
+                const isMulti = q.correct.length > 1;
+                const isCorrect = isMulti ? (Array.isArray(userAns) && arraysEqual(userAns, q.correct)) : (userAns === q.correct[0]);
+                
+                const div = document.createElement('div');
+                div.className = `p-6 rounded-2xl border bg-slate-950 space-y-4 ${isCorrect ? 'border-emerald-500/30' : 'border-rose-500/30'}`;
+                
+                let optionsHtml = '';
+                q.options.forEach((opt, oIdx) => {
+                    const letter = String.fromCharCode(65 + oIdx);
+                    let optStyle = "border-slate-800 bg-slate-900/50 text-slate-300";
+                    const isTargetCorrect = q.correct.includes(oIdx);
+                    const isSelected = isMulti ? (Array.isArray(userAns) && userAns.includes(oIdx)) : (userAns === oIdx);
+
+                    if (isTargetCorrect) {
+                        optStyle = "bg-emerald-500/20 border-emerald-500/50 text-emerald-200 font-semibold";
+                    } else if (isSelected && !isTargetCorrect) {
+                        optStyle = "bg-rose-500/20 border-rose-500/50 text-rose-200 font-semibold";
+                    }
+                    optionsHtml += `<div class="p-3 rounded-xl border text-sm ${optStyle}"><strong class="mr-2">${letter}.</strong>${opt}</div>`;
+                });
+
+                div.innerHTML = `
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="px-2.5 py-1 rounded bg-slate-800 text-slate-300 font-medium">Q${idx + 1}: ${q.domain}</span>
+                        <span class="font-bold flex items-center gap-1 ${isCorrect ? 'text-emerald-400' : 'text-rose-400'}">
+                            <i data-lucide="${isCorrect ? 'check-circle' : 'x-circle'}" class="w-4 h-4"></i> ${isCorrect ? 'Correct' : 'Incorrect'}
+                        </span>
+                    </div>
+                    <h4 class="text-base font-semibold text-white">${q.question}</h4>
+                    <div class="space-y-2 pt-2">${optionsHtml}</div>
+                    <div class="p-4 rounded-xl bg-slate-900 border border-slate-800 text-xs text-slate-300 space-y-1">
+                        <strong class="text-snowflake-500">Explanation:</strong>
+                        <p class="leading-relaxed">${q.explanation}</p>
+                    </div>
+                `;
+                reviewContainer.appendChild(div);
+            });
+            lucide.createIcons();
+        }
+
+        function scrollToReview() {
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        // ==================== QUESTION MANAGER / EDITOR LOGIC ====================
+        function renderEditorQuestionList() {
+            const listContainer = document.getElementById('editorQuestionList');
+            document.getElementById('editorListCount').innerText = questionBank.length;
+            listContainer.innerHTML = '';
+
+            if (questionBank.length === 0) {
+                listContainer.innerHTML = `<div class="text-slate-500 text-sm text-center py-4">No questions in the bank. Add one above or import JSON.</div>`;
+                return;
+            }
+
+            questionBank.forEach((q, idx) => {
+                const isMulti = q.correct.length > 1;
+                const div = document.createElement('div');
+                div.className = "p-4 rounded-xl border border-slate-800 bg-slate-900/60 flex items-center justify-between gap-4";
+                div.innerHTML = `
+                    <div class="space-y-1 overflow-hidden">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-snowflake-500 font-semibold">#${idx + 1}</span>
+                            <span class="text-xs text-slate-400">${q.domain}</span>
+                            ${isMulti ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-400 font-semibold">Multiple Select (${q.correct.length})</span>` : `<span class="text-[10px] px-1.5 py-0.5 rounded bg-snowflake-500/20 text-snowflake-400 font-semibold">Multiple Choice</span>`}
+                        </div>
+                        <p class="text-sm text-white font-medium truncate">${q.question}</p>
+                    </div>
+                    <div class="flex items-center space-x-2 shrink-0">
+                        <button onclick="deleteQuestion(${idx})" class="p-2 text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800 transition" title="Delete Question">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+                listContainer.appendChild(div);
+            });
+            lucide.createIcons();
+        }
+
+        function handleSaveQuestion(event) {
+            event.preventDefault();
+
+            const opt4Val = document.getElementById('formOpt4').value.trim();
+            const options = [
+                document.getElementById('formOpt0').value.trim(),
+                document.getElementById('formOpt1').value.trim(),
+                document.getElementById('formOpt2').value.trim(),
+                document.getElementById('formOpt3').value.trim()
+            ];
+            if (opt4Val) {
+                options.push(opt4Val);
+            }
+
+            const checkedOptions = Array.from(document.querySelectorAll('input[name="formCorrectCheck"]:checked'))
+                .map(cb => parseInt(cb.value))
+                .filter(idx => idx < options.length);
+            
+            if (checkedOptions.length === 0) {
+                alert("Please check at least one valid correct option for the question.");
+                return;
+            }
+
+            const newQ = {
+                id: Date.now(),
+                domain: document.getElementById('formDomain').value,
+                question: document.getElementById('formQuestionText').value.trim(),
+                options: options,
+                correct: checkedOptions,
+                explanation: document.getElementById('formExplanation').value.trim()
+            };
+
+            questionBank.push(newQ);
+            saveQuestionBankToLocalStorage();
+            updateQuestionCountBadge();
+            renderEditorQuestionList();
+            document.getElementById('questionForm').reset();
+            alert("Question successfully added to the DEA-C02 question bank!");
+        }
+
+        function deleteQuestion(idx) {
+            if (confirm("Are you sure you want to delete this question?")) {
+                questionBank.splice(idx, 1);
+                saveQuestionBankToLocalStorage();
+                updateQuestionCountBadge();
+                renderEditorQuestionList();
+            }
+        }
+
+        function saveQuestionBankToLocalStorage() {
+            localStorage.setItem(STORAGE_KEY_QUESTIONS, JSON.stringify(questionBank));
+        }
+
+        function exportQuestionsJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(questionBank, null, 2));
+            const dlAnchor = document.createElement('a');
+            dlAnchor.setAttribute("href", dataStr);
+            dlAnchor.setAttribute("download", "snowpro_dea_c02_questions.json");
+            document.body.appendChild(dlAnchor);
+            dlAnchor.click();
+            dlAnchor.remove();
+        }
+
+        function importQuestionsJSON(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        questionBank = imported.map(q => ({
+                            ...q,
+                            correct: Array.isArray(q.correct) ? q.correct : [q.correct]
+                        }));
+                        saveQuestionBankToLocalStorage();
+                        updateQuestionCountBadge();
+                        renderEditorQuestionList();
+                        alert(`Successfully imported ${imported.length} questions into the DEA-C02 bank!`);
+                    } else {
+                        alert("Invalid JSON format. Expected an array of questions.");
+                    }
+                } catch (err) {
+                    alert("Error parsing JSON file.");
+                    console.error(err);
+                }
+            };
+            reader.readAsText(file);
+        }
+    </script>
+</body>
+</html>
